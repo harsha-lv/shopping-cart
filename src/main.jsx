@@ -1,26 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from "react-router"
+import { RouterProvider, createBrowserRouter } from 'react-router'
+import routes from "./routes.jsx"
 import './index.css'
-import App from './App.jsx'
-import Shop from "./Shop.jsx"
-import Cart from "./Cart.jsx"
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <App />
-  },
-  {
-    path: "shop",
-    element: <Shop />
-  },
-  {
-    path: "cart",
-    element: <Cart />
-  },
-]);
-
+const router = createBrowserRouter(routes);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
