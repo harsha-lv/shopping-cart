@@ -1,23 +1,26 @@
-import { Link } from "react-router"
+import Card from "./components/Card"
+import Navbar from "./components/Navbar"
+import { useCart } from "./CartContext"
 
 const Cart = () => {
+  const { cart } = useCart()
+  const items = Object.values(cart)
+
   return (
     <div>
-      <nav className="navbar">
-        <Link to="/" className="navbar-brand">Store</Link>
-        <ul className="navbar-links">
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/shop">Shop</Link>
-          </li>
-          <li>
-            <Link to="/cart">Cart</Link>
-          </li>
-        </ul>
-      </nav>
-      <div className="page-body">Cart test</div>
+      <Navbar />
+      <div className="page-body">
+        <h1>Cart</h1>
+        {items.length === 0 ? (
+          <p>Your cart is empty.</p>
+        ) : (
+          <div className="product-grid">
+            {items.map((item) => (
+              <Card key={item.id} product={item} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
