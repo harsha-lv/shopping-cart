@@ -1,10 +1,12 @@
 import { Link } from "react-router"
 import { useEffect, useState } from "react"
 import Card from "./components/Card"
+import { useCart } from "./CartContext"
 
 
 const Shop = () => {
   const [items, setItems] = useState([])
+  const { cart, addToCart, increment, decrement } = useCart()
   
   useEffect(() =>  {
     fetch('https://fakestoreapi.com/products')
@@ -39,6 +41,10 @@ const Shop = () => {
               imgUrl={item.image}
               price={item.price}
               desc={item.description}
+              quantity={cart[item.id]?.quantity ?? 0}
+              onAdd={() => addToCart(item)}
+              onIncrement={() => increment(item.id)}
+              onDecrement={() => decrement(item.id)}
             />
           ))}
         </div>
