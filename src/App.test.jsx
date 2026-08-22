@@ -1,16 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
-import App from "./App";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { CartProvider } from "./CartContext";
-import Shop from "./Shop";
+import routes from "./routes";
 
 function setup(jsx) {
   return {
     user: userEvent.setup(),
     ...render(jsx),
   }
+}
+
+function renderAt(path) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  return setup(
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>
+  );
 }
 
 const shopProducts = [
@@ -32,13 +40,7 @@ const shopProducts = [
 
 describe("App", () => {
   it("renders the home page", () => {
-    render(
-      <MemoryRouter>
-        <CartProvider>
-          <App />
-        </CartProvider>
-      </MemoryRouter>
-    );
+    renderAt("/");
 
     expect(screen.getByRole("heading", { name: "Welcome to the store" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Cart, 0 items" })).toBeInTheDocument();
@@ -61,18 +63,8 @@ describe("Shop", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderShop() {
-    return setup(
-      <MemoryRouter>
-        <CartProvider>
-          <Shop />
-        </CartProvider>
-      </MemoryRouter>
-    );
-  }
-
   it("renders product cards with add-to-cart buttons", async () => {
-    renderShop();
+    renderAt("/shop");
 
     expect(await screen.findByRole("heading", { name: "Fjallraven Backpack" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Mens Casual T-Shirt" })).toBeInTheDocument();
@@ -81,7 +73,7 @@ describe("Shop", () => {
   });
 
   it("keeps quantity on the card that was added", async () => {
-    const { user } = renderShop();
+    const { user } = renderAt("/shop");
 
     await user.click((await screen.findAllByRole("button", { name: "Add to cart" }))[0]);
     await user.click(screen.getByRole("button", { name: /increase quantity of fjallraven backpack/i }));
@@ -92,7 +84,7 @@ describe("Shop", () => {
   });
 
   it("updates the navbar cart count for each item added", async () => {
-    const { user } = renderShop();
+    const { user } = renderAt("/shop");
 
     expect(await screen.findByRole("link", { name: "Cart, 0 items" })).toBeInTheDocument();
 
@@ -103,4 +95,3 @@ describe("Shop", () => {
     expect(screen.getByRole("link", { name: "Cart, 2 items" })).toBeInTheDocument();
   });
 });
-
