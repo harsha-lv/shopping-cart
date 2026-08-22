@@ -169,3 +169,9 @@ a {
   margin: 24px 0 16px;
   font-size: 20px;
 }
+
+.cart-total {
+  margin: 16px 0 0;
+  font-size: 20px;
+  font-weight: bold;
+}

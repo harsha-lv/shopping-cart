@@ -158,4 +158,17 @@ describe("Cart", () => {
     expect(screen.getByRole("heading", { name: "Fjallraven Backpack" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /increase quantity of fjallraven backpack/i })).toBeInTheDocument();
   });
+
+  it("totals price times quantity for every cart item", async () => {
+    const { user } = renderAt("/cart");
+
+    await user.click((await screen.findAllByRole("button", { name: "Add to cart" }))[0]);
+    expect(screen.getByText("Total: $109.95")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /increase quantity of fjallraven backpack/i }));
+    expect(screen.getByText("Total: $219.90")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add to cart" }));
+    expect(screen.getByText("Total: $242.20")).toBeInTheDocument();
+  });
 });
