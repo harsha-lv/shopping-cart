@@ -1,21 +1,34 @@
+import { useOutletContext } from "react-router"
 import Card from "./components/Card"
 import { useCart } from "./CartContext"
 
 const Cart = () => {
   const { cart } = useCart()
-  const items = Object.values(cart)
+  const { items } = useOutletContext()
+  const cartItems = Object.values(cart)
+  const suggested = items.filter((item) => !cart[item.id]).slice(0, 4)
 
   return (
     <div className="page-body">
       <h1>Cart</h1>
-      {items.length === 0 ? (
+      {cartItems.length === 0 ? (
         <p>Your cart is empty.</p>
       ) : (
         <div className="product-grid">
-          {items.map((item) => (
+          {cartItems.map((item) => (
             <Card key={item.id} product={item} />
           ))}
         </div>
+      )}
+      {suggested.length > 0 && (
+        <>
+          <h2>You might also like</h2>
+          <div className="product-grid">
+            {suggested.map((item) => (
+              <Card key={item.id} product={item} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   )

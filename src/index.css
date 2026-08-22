@@ -155,3 +155,8 @@ a {
 .page-body {
   padding: 24px;
 }
+
+.page-body h2 {
+  margin: 24px 0 16px;
+  font-size: 20px;
+}

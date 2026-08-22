@@ -38,25 +38,46 @@ const shopProducts = [
   },
 ];
 
-describe("App", () => {
+function stubProducts() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve({
+        json: () => Promise.resolve(shopProducts),
+      })
+    )
+  );
+}
+
+describe("Home", () => {
+  beforeEach(() => {
+    stubProducts();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders the home page", () => {
     renderAt("/");
 
     expect(screen.getByRole("heading", { name: "Welcome to the store" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Cart, 0 items" })).toBeInTheDocument();
   });
+
+  it("shows a few featured products from the shared catalog", async () => {
+    renderAt("/");
+
+    expect(await screen.findByRole("heading", { name: "Featured" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fjallraven Backpack" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Mens Casual T-Shirt" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Add to cart" })).toHaveLength(2);
+  });
 });
 
 describe("Shop", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(shopProducts),
-        })
-      )
-    );
+    stubProducts();
   });
 
   afterEach(() => {
@@ -93,5 +114,48 @@ describe("Shop", () => {
 
     await user.click(screen.getAllByRole("button", { name: "Add to cart" })[0]);
     expect(screen.getByRole("link", { name: "Cart, 2 items" })).toBeInTheDocument();
+  });
+});
+
+describe("Cart", () => {
+  beforeEach(() => {
+    stubProducts();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("shows catalog products when the cart is empty", async () => {
+    renderAt("/cart");
+
+    expect(screen.getByText("Your cart is empty.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "You might also like" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fjallraven Backpack" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Mens Casual T-Shirt" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Add to cart" })).toHaveLength(2);
+  });
+
+  it("adds a suggested product into the cart", async () => {
+    const { user } = renderAt("/cart");
+
+    await user.click((await screen.findAllByRole("button", { name: "Add to cart" }))[0]);
+
+    expect(screen.queryByText("Your cart is empty.")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cart, 1 item" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Add to cart" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "You might also like" })).toBeInTheDocument();
+  });
+
+  it("keeps cart items when navigating from shop", async () => {
+    const { user } = renderAt("/shop");
+
+    await user.click((await screen.findAllByRole("button", { name: "Add to cart" }))[0]);
+    await user.click(screen.getByRole("link", { name: "Cart, 1 item" }));
+
+    expect(screen.getByRole("heading", { name: "Cart" })).toBeInTheDocument();
+    expect(screen.queryByText("Your cart is empty.")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fjallraven Backpack" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /increase quantity of fjallraven backpack/i })).toBeInTheDocument();
   });
 });
